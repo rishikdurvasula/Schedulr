@@ -1,0 +1,29 @@
+# Node
+node_modules/
+**/node_modules/
+.npm/
+frontend/.next/
+frontend/.env.local
+
+# Python
+.venv/
+venv/
+env/
+**/__pycache__/
+**/*.py[cod]
+
+# OS/IDE
+.DS_Store
+.vscode/
+
+# Env / secrets
+.env
+
+# Docker/data
+pgdata/
+*.log
+
+# Builds / coverage
+dist/
+build/
+coverage/

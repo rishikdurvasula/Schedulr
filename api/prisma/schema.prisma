@@ -1,0 +1,29 @@
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client { provider = "prisma-client-js" }
+
+model User { id String @id @default(uuid()) email String @unique createdAt DateTime @default(now()) }
+model Course { id Int @id @default(autoincrement()) code String title String sections Section[] }
+model Section {
+  id Int @id @default(autoincrement())
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id])
+  days     Int      // bitmask (Mon=1, Tue=2, Wed=4, Thu=8, Fri=16)
+  start    String   // "HH:MM"
+  end      String
+  building String?
+  room     String?
+}
+model Schedule {
+  id String @id @default(uuid())
+  name String
+  userId String?
+  createdAt DateTime @default(now())
+  items ScheduleSection[]
+}
+model ScheduleSection {
+  scheduleId String
+  sectionId  Int
+  schedule   Schedule @relation(fields: [scheduleId], references: [id])
+  section    Section  @relation(fields: [sectionId], references: [id])
+  @@id([scheduleId, sectionId])
+}

@@ -1,0 +1,43 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: schedulr
+      POSTGRES_PASSWORD: schedulr
+      POSTGRES_DB: schedulr
+    ports:
+      - "5432:5432"        # change to 5433:5432 if 5432 is taken
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U schedulr -d schedulr"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./solver
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://schedulr:schedulr@db:5432/schedulr
+    ports:
+      - "5001:5001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:5001/graphql
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
